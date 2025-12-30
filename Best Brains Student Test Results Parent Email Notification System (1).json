@@ -1,0 +1,427 @@
+{
+  "name": "Best Brains Student Test Results Parent Email Notification System",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1Jpl3oUnyXkbtaLrM-0o3N-Kh0QAd7c5FNJPbrUFzjhs",
+          "mode": "list",
+          "cachedResultName": "Testing",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jpl3oUnyXkbtaLrM-0o3N-Kh0QAd7c5FNJPbrUFzjhs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Jpl3oUnyXkbtaLrM-0o3N-Kh0QAd7c5FNJPbrUFzjhs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "a61e9251-1025-4e84-9aa2-e7fa483de674",
+      "name": "Google Sheets Trigger - Student Data",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -8720,
+        800
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "2QQAJavxnGAFIBFn",
+          "name": "Google Sheets Trigger account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "studentName",
+              "value": "={{ $json['Student Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "parentEmail",
+              "value": "={{ $json['Parent Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "score",
+              "value": "={{ $json.Score }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "status",
+              "value": "={{ $json.Status }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "emailSent",
+              "value": "={{ $json['Email Sent'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "row_number",
+              "value": "={{ $json.row_number || $json.__row_number || $json.__rowNumber || $itemIndex + 2 }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "feedback",
+              "value": "={{ $json.Feedback || \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "31634133-ef24-4acc-a434-43cc87dcda06",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -8496,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json['Parent Email'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $json.Score }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "da547aa5-f28b-4942-84a0-7ef96a042884",
+      "name": "Validate Parent Email and Data",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -8272,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.Status }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c62f382d-70f7-48d5-8eae-90f0256d1f4b",
+      "name": "Check Status for Email Trigger",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -8048,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "emailSubject",
+              "value": "=Test Results Update for {{ $json['Student Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "emailBody",
+              "value": "=Dear Parent/Guardian,\n\nWe are writing to share an update regarding {{ $json[\"Student Name\"] }}'s recent assessment.\n\nSubject: {{ $json.Subject }}\nScore: {{ $json.Score }}\nStatus: {{ $json.Status }}\n\nFeedback: {{ $json.Feedback || $json.feedback || \"No feedback provided\" }}\n\nIf you have any questions, please feel free to contact Best Brains.\n\nSincerely,\nBest Brains Team",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "recipientEmail",
+              "value": "={{ $json['Parent Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "rowNumber",
+              "value": "={{ $json.row_number || $json.__row_number || $json.__rowNumber || $itemIndex + 2 }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "560db954-df72-4eec-87db-54db40ba4871",
+      "name": "Format Email Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -7824,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipientEmail }}",
+        "subject": "={{ $json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.emailBody }}",
+        "options": {}
+      },
+      "id": "953b7605-2c12-4591-acde-daa08bfa2bae",
+      "name": "Send Email to Parent",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -7600,
+        672
+      ],
+      "webhookId": "7338d333-19ad-4995-a38d-ff42258313f4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7ZPP5JeCqobOHpQ6",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Google Sheets Trigger - Student Data').params.documentId.value }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Google Sheets Trigger - Student Data').params.sheetName.value }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.rowNumber || $json.row_number || $itemIndex + 2 }}",
+            "Email Sent": "={{ $json.recipientEmail }}",
+            "Email Sent Timestamp": "={{ $json.timestamp }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            },
+            {
+              "id": "Email Sent Timestamp",
+              "displayName": "Email Sent Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": false,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "233dc854-8074-4d68-b8cd-193b92260fa3",
+      "name": "Update Email Sent Column",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -7376,
+        672
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gHOXO1pZMMBnd1DI",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => ({\n  json: {\n    failureReason: item.json['Parent Email'] ? 'Missing required data' : 'Missing parent email',\n    studentName: item.json['Student Name'] || 'Unknown',\n    parentEmail: item.json['Parent Email'] || 'Not provided',\n    subject: item.json['Subject'] || 'Not provided',\n    score: item.json['Score'] || 'Not provided',\n    timestamp: new Date().toISOString(),\n    rowNumber: item.json['row_number']\n  }\n}));"
+      },
+      "id": "295f86cc-3ce8-4c6f-a95e-6297968f6467",
+      "name": "Log Email Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -7824,
+        896
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger - Student Data": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Validate Parent Email and Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Parent Email and Data": {
+      "main": [
+        [
+          {
+            "node": "Check Status for Email Trigger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Email Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Status for Email Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Email Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Email Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Email Data": {
+      "main": [
+        [
+          {
+            "node": "Send Email to Parent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email to Parent": {
+      "main": [
+        [
+          {
+            "node": "Update Email Sent Column",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "17aef76c-bd56-4d1e-9e5e-31fbae8101cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5b992fac98871a2c19e2d680a0db487e1845035fc1e860fe024a50128c33578a"
+  },
+  "id": "kYw9wOm2ESC5C8eN",
+  "tags": []
+}
